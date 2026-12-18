@@ -1,0 +1,1709 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Speaking Coach — 歌劇院火災報警：流暢度特訓</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', '"Inter"', 'sans-serif'],
+            display: ['"Inter"', '"Noto Sans TC"', 'sans-serif']
+          },
+          colors: {
+            editorial: {
+              bg: '#f5f7f8',
+              card: '#ffffff',
+              ink: '#102a38',
+              muted: '#4e6775',
+              teal: '#1b6b63',
+              tealDark: '#124b45',
+              tealSoft: '#e6f3f1',
+              amber: '#b45309',
+              amberSoft: '#fef3c7',
+              crimson: '#be123c',
+              crimsonSoft: '#ffe4e6',
+              line: '#dbe4e8'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #f5f7f8;
+      color: #102a38;
+      font-family: 'Noto Sans TC', 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .scene-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.45s ease;
+    }
+
+    .scene-frame:hover .scene-photo {
+      transform: scale(1.03);
+    }
+
+    @keyframes pulseDot {
+      0%, 100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+      50% {
+        transform: scale(1.25);
+        opacity: 0.55;
+      }
+    }
+
+    .live-dot {
+      animation: pulseDot 1.4s infinite ease-in-out;
+    }
+
+    @keyframes meterPulse {
+      0%, 100% {
+        height: 24%;
+      }
+      50% {
+        height: 96%;
+      }
+    }
+
+    .meter-bar {
+      animation: meterPulse 0.72s infinite ease-in-out;
+    }
+
+    .meter-bar:nth-child(2) { animation-delay: 0.09s; }
+    .meter-bar:nth-child(3) { animation-delay: 0.18s; }
+    .meter-bar:nth-child(4) { animation-delay: 0.27s; }
+    .meter-bar:nth-child(5) { animation-delay: 0.14s; }
+    .meter-bar:nth-child(6) { animation-delay: 0.23s; }
+    .meter-bar:nth-child(7) { animation-delay: 0.06s; }
+    .meter-bar:nth-child(8) { animation-delay: 0.2s; }
+    .meter-bar:nth-child(9) { animation-delay: 0.12s; }
+    .meter-bar:nth-child(10) { animation-delay: 0.29s; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ===================================================================== -->
+  <!-- 頂部導覽列與 4 步驟流程指示器                                         -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-editorial-line">
+    <div class="bg-editorial-ink text-white text-xs py-1.5 px-4">
+      <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 font-medium">
+          <span class="inline-block w-2 h-2 rounded-full bg-rose-500 live-dot"></span>
+          <span>歌劇院火警緊急通報情境｜專注英語口說「流暢度 Fluency」訓練</span>
+        </div>
+        <div class="text-teal-200 font-medium">
+          01 設定目標 → 02 練習活動 → 03 錄音與 AI 回饋 → 04 學習總結與下一步
+        </div>
+      </div>
+    </div>
+
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-editorial-teal text-white font-extrabold text-sm flex items-center justify-center shadow-xs shrink-0">
+          AI
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-editorial-ink">
+              AI Speaking Coach
+            </h1>
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-editorial-tealSoft text-editorial-tealDark border border-editorial-teal/20">
+              流暢度專項特訓
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm font-bold text-editorial-teal">
+            歌劇院火災報警：流暢度特訓（Opera House Fire Emergency）
+          </p>
+        </div>
+      </div>
+
+      <!-- 4 步驟快速切換按鈕 -->
+      <nav aria-label="四步驟學習流程" class="grid grid-cols-2 sm:grid-cols-4 gap-2 w-full lg:w-auto">
+        <button
+          id="step-tab-1"
+          type="button"
+          onclick="switchStep(1)"
+          class="flex items-center gap-2 px-3 py-2 rounded-xl border text-left transition cursor-pointer bg-editorial-teal text-white border-editorial-teal shadow-2xs"
+        >
+          <span class="w-5 h-5 rounded-full bg-white/20 text-white text-[11px] font-bold flex items-center justify-center shrink-0">01</span>
+          <span class="text-xs font-bold truncate">設定學習目標</span>
+        </button>
+
+        <button
+          id="step-tab-2"
+          type="button"
+          onclick="switchStep(2)"
+          class="flex items-center gap-2 px-3 py-2 rounded-xl border text-left transition cursor-pointer bg-white text-editorial-ink border-editorial-line hover:border-editorial-teal/50"
+        >
+          <span class="w-5 h-5 rounded-full bg-editorial-tealSoft text-editorial-tealDark text-[11px] font-bold flex items-center justify-center shrink-0">02</span>
+          <span class="text-xs font-bold truncate">練習活動</span>
+        </button>
+
+        <button
+          id="step-tab-3"
+          type="button"
+          onclick="switchStep(3)"
+          class="flex items-center gap-2 px-3 py-2 rounded-xl border text-left transition cursor-pointer bg-white text-editorial-ink border-editorial-line hover:border-editorial-teal/50"
+        >
+          <span class="w-5 h-5 rounded-full bg-editorial-tealSoft text-editorial-tealDark text-[11px] font-bold flex items-center justify-center shrink-0">03</span>
+          <span class="text-xs font-bold truncate">錄音與 AI 回饋</span>
+        </button>
+
+        <button
+          id="step-tab-4"
+          type="button"
+          onclick="switchStep(4)"
+          class="flex items-center gap-2 px-3 py-2 rounded-xl border text-left transition cursor-pointer bg-white text-editorial-ink border-editorial-line hover:border-editorial-teal/50"
+        >
+          <span class="w-5 h-5 rounded-full bg-editorial-tealSoft text-editorial-tealDark text-[11px] font-bold flex items-center justify-center shrink-0">04</span>
+          <span class="text-xs font-bold truncate">學習總結</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 系統訊息列（取代 alert） -->
+  <div id="notice-bar" class="hidden max-w-6xl w-full mx-auto px-4 sm:px-6 pt-4">
+    <div id="notice-box" class="rounded-xl px-4 py-3 text-xs sm:text-sm font-medium flex items-center justify-between gap-3 border">
+      <span id="notice-text"></span>
+      <button type="button" onclick="hideNotice()" class="text-xs font-bold px-2 py-1 rounded-lg hover:bg-black/5 cursor-pointer">
+        關閉 ✕
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 主內容區                                                              -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8">
+
+    <!-- ------------------------------------------------------------------- -->
+    <!-- 步驟 01：設定學習目標 + 歌劇院現場視覺總覽與實景畫廊                   -->
+    <!-- ------------------------------------------------------------------- -->
+    <section id="panel-step-1" class="space-y-6">
+      <!-- 情境主視覺卡片 -->
+      <div class="bg-white rounded-2xl border border-editorial-line overflow-hidden shadow-2xs">
+        <div class="grid grid-cols-1 lg:grid-cols-12">
+          <div class="lg:col-span-6 scene-frame relative min-h-[240px] sm:min-h-[300px] bg-slate-900">
+            <img
+              src="image_generation_content/2421902825152595394"
+              alt="歌劇院觀眾席與舞台全景"
+              onerror="this.onerror=null;this.src='https://placehold.co/960x540/102a38/e6f3f1?text=Grand+Opera+House+Auditorium';"
+              class="scene-photo"
+            />
+            <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 bg-slate-950/75 backdrop-blur-xs text-white px-3.5 py-2 rounded-xl text-xs">
+              <span class="font-semibold">🏛️ 場景 1：歌劇院主廳與舞台全景</span>
+              <span class="text-teal-200 font-medium">晚間演出火警通報起點</span>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-between space-y-5">
+            <div>
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-editorial-tealSoft text-editorial-tealDark text-xs font-bold mb-3">
+                <span>01 設定學習目標</span>
+                <span>•</span>
+                <span>專注項目：流暢度 Fluency</span>
+              </div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-editorial-ink leading-snug">
+                在歌劇院火警現場，如何用流暢英語向 911 報案？
+              </h2>
+              <p class="text-sm text-editorial-muted mt-2.5 leading-relaxed">
+                緊急報警時，語句斷斷續續或充滿 <em>uh / um</em> 會讓接線員難以掌握位置與火勢。本訓練鎖定<strong>流暢度（Fluency）</strong>，透過三個循序漸進的歌劇院火警任務，陪你練習把關鍵資訊用自然語塊（Chunks）連貫說出。
+              </p>
+            </div>
+
+            <!-- 目標語速（WPM）設定 -->
+            <div class="rounded-xl bg-editorial-bg border border-editorial-line p-4 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-editorial-ink">目標報案語速（Target Speaking Pace）</span>
+                <span id="target-wpm-badge" class="text-sm font-extrabold text-editorial-teal bg-white px-3 py-0.5 rounded-full border border-editorial-line">
+                  130 WPM
+                </span>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <button
+                  type="button"
+                  data-wpm="115"
+                  onclick="selectTargetWpm(115)"
+                  class="wpm-btn py-2 px-2.5 rounded-xl border text-xs font-bold transition cursor-pointer bg-white text-editorial-ink border-editorial-line hover:border-editorial-teal"
+                >
+                  115 WPM 沉著清晰
+                </button>
+                <button
+                  type="button"
+                  data-wpm="130"
+                  onclick="selectTargetWpm(130)"
+                  class="wpm-btn py-2 px-2.5 rounded-xl border text-xs font-bold transition cursor-pointer bg-editorial-teal text-white border-editorial-teal"
+                >
+                  130 WPM 穩健流暢
+                </button>
+                <button
+                  type="button"
+                  data-wpm="145"
+                  onclick="selectTargetWpm(145)"
+                  class="wpm-btn py-2 px-2.5 rounded-xl border text-xs font-bold transition cursor-pointer bg-white text-editorial-ink border-editorial-line hover:border-editorial-teal"
+                >
+                  145 WPM 緊湊俐落
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 三大流暢度微目標選擇 -->
+      <div class="bg-white rounded-2xl border border-editorial-line p-6 sm:p-8 shadow-2xs space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-lg font-extrabold text-editorial-ink">選擇你本輪最想強化的流暢度焦點</h3>
+            <p class="text-xs sm:text-sm text-editorial-muted mt-0.5">
+              AI 回饋與最終學習總結將優先針對你選擇的流暢度策略給予具體建議。
+            </p>
+          </div>
+          <span class="text-xs font-bold text-editorial-teal bg-editorial-tealSoft px-3 py-1.5 rounded-full self-start sm:self-auto">
+            目前焦點：<span id="current-focus-label">意群連貫 Chunking</span>
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <button
+            type="button"
+            data-focus="chunking"
+            onclick="selectFluencyFocus('chunking')"
+            class="focus-card text-left p-5 rounded-2xl border-2 transition cursor-pointer bg-editorial-tealSoft/55 border-editorial-teal"
+          >
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-editorial-teal text-white">意群連貫 Chunking</span>
+              <span class="focus-check text-xs font-extrabold text-editorial-teal">✓ 已選定</span>
+            </div>
+            <h4 class="font-bold text-base text-editorial-ink mb-1.5">一口氣說完自然語塊不中斷</h4>
+            <p class="text-xs sm:text-sm text-editorial-muted leading-relaxed">
+              將 <em>"There's a fire / near the stage left curtain / at the opera house."</em> 依語意分組順暢串接，避免在介系詞或片語中間卡斷。
+            </p>
+          </button>
+
+          <button
+            type="button"
+            data-focus="fillers"
+            onclick="selectFluencyFocus('fillers')"
+            class="focus-card text-left p-5 rounded-2xl border-2 transition cursor-pointer bg-white border-editorial-line hover:border-editorial-teal/50"
+          >
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-editorial-amberSoft text-editorial-amber">減少贅詞與卡頓</span>
+              <span class="focus-check text-xs font-extrabold text-editorial-teal hidden">✓ 已選定</span>
+            </div>
+            <h4 class="font-bold text-base text-editorial-ink mb-1.5">用短暫停頓取代 um / uh / like</h4>
+            <p class="text-xs sm:text-sm text-editorial-muted leading-relaxed">
+              遇到人數、煙霧位置或疏散出口時，先做短暫安靜換氣再開口，減少無意義填充詞讓語流更乾淨。
+            </p>
+          </button>
+
+          <button
+            type="button"
+            data-focus="pacing"
+            onclick="selectFluencyFocus('pacing')"
+            class="focus-card text-left p-5 rounded-2xl border-2 transition cursor-pointer bg-white border-editorial-line hover:border-editorial-teal/50"
+          >
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-editorial-crimsonSoft text-editorial-crimson">穩定語速與節奏</span>
+              <span class="focus-check text-xs font-extrabold text-editorial-teal hidden">✓ 已選定</span>
+            </div>
+            <h4 class="font-bold text-base text-editorial-ink mb-1.5">在緊張報警時保持清晰均勻語速</h4>
+            <p class="text-xs sm:text-sm text-editorial-muted leading-relaxed">
+              不因火警警報而忽快忽慢或吞音，維持穩定的節奏與換氣點，讓 911 接線員一次聽懂。
+            </p>
+          </button>
+        </div>
+
+        <!-- 互動式四景檢視器（展示四張真實場景圖片） -->
+        <div class="pt-4 border-t border-editorial-line space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h4 class="text-sm font-extrabold text-editorial-ink">歌劇院火警情境實景畫廊（點選切換檢視）</h4>
+            <span class="text-xs text-editorial-muted">四個核心場景貫穿本輪流暢度練習</span>
+          </div>
+
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <button
+              type="button"
+              onclick="previewScene(0)"
+              class="scene-thumb-btn group text-left rounded-xl overflow-hidden border-2 border-editorial-teal bg-white transition cursor-pointer"
+            >
+              <div class="h-24 scene-frame">
+                <img
+                  src="image_generation_content/2421902825152595394"
+                  alt="歌劇院觀眾席與舞台"
+                  onerror="this.onerror=null;this.src='https://placehold.co/480x270/102a38/ffffff?text=Auditorium';"
+                  class="scene-photo"
+                />
+              </div>
+              <div class="p-2.5">
+                <div class="text-xs font-bold text-editorial-ink truncate">1. 觀眾席與舞台全景</div>
+                <div class="text-[11px] text-editorial-muted truncate">事件總覽與起點</div>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onclick="previewScene(1)"
+              class="scene-thumb-btn group text-left rounded-xl overflow-hidden border border-editorial-line hover:border-editorial-teal bg-white transition cursor-pointer"
+            >
+              <div class="h-24 scene-frame">
+                <img
+                  src="image_generation_content/14822598814238654660"
+                  alt="舞台布幕與細微煙霧"
+                  onerror="this.onerror=null;this.src='https://placehold.co/480x270/2c1810/ffffff?text=Stage+Curtain+Smoke';"
+                  class="scene-photo"
+                />
+              </div>
+              <div class="p-2.5">
+                <div class="text-xs font-bold text-editorial-ink truncate">2. 舞台布幕與煙霧</div>
+                <div class="text-[11px] text-editorial-muted truncate">活動 1：第一報意群</div>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onclick="previewScene(2)"
+              class="scene-thumb-btn group text-left rounded-xl overflow-hidden border border-editorial-line hover:border-editorial-teal bg-white transition cursor-pointer"
+            >
+              <div class="h-24 scene-frame">
+                <img
+                  src="image_generation_content/6060605061250464275"
+                  alt="安全出口標誌與大理石走廊"
+                  onerror="this.onerror=null;this.src='https://placehold.co/480x270/123524/ffffff?text=Exit+Sign+Hallway';"
+                  class="scene-photo"
+                />
+              </div>
+              <div class="p-2.5">
+                <div class="text-xs font-bold text-editorial-ink truncate">3. 安全出口與走廊</div>
+                <div class="text-[11px] text-editorial-muted truncate">活動 2 & 3：疏散與出口</div>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onclick="previewScene(3)"
+              class="scene-thumb-btn group text-left rounded-xl overflow-hidden border border-editorial-line hover:border-editorial-teal bg-white transition cursor-pointer"
+            >
+              <div class="h-24 scene-frame">
+                <img
+                  src="image_generation_content/1674456372009720145"
+                  alt="緊急派遣調度中心"
+                  onerror="this.onerror=null;this.src='https://placehold.co/480x270/102a38/ffffff?text=911+Dispatch+Desk';"
+                  class="scene-photo"
+                />
+              </div>
+              <div class="p-2.5">
+                <div class="text-xs font-bold text-editorial-ink truncate">4. 911 緊急調度台</div>
+                <div class="text-[11px] text-editorial-muted truncate">接線應答與 AI 回饋</div>
+              </div>
+            </button>
+          </div>
+
+          <!-- 放大預覽條 -->
+          <div id="scene-spotlight-box" class="rounded-2xl bg-editorial-bg border border-editorial-line p-4 flex flex-col sm:flex-row items-center gap-4">
+            <div class="w-full sm:w-48 h-28 rounded-xl overflow-hidden shrink-0 border border-editorial-line bg-slate-900">
+              <img
+                id="spotlight-img"
+                src="image_generation_content/2421902825152595394"
+                alt="場景預覽"
+                onerror="this.onerror=null;this.src='https://placehold.co/480x270/102a38/ffffff?text=Opera+House+Scene';"
+                class="w-full h-full object-cover"
+              />
+            </div>
+            <div class="flex-1 space-y-1 text-center sm:text-left">
+              <div id="spotlight-title" class="text-sm font-extrabold text-editorial-ink">
+                歌劇院主廳與舞台全景（Grand Opera House Auditorium）
+              </div>
+              <p id="spotlight-desc" class="text-xs sm:text-sm text-editorial-muted leading-relaxed">
+                晚間滿座的古典歌劇院主廳，舞台左側突然出現異常煙霧。你需要冷靜報出確切地點，讓消防單位快速掌握現場。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-2 flex justify-end">
+          <button
+            type="button"
+            onclick="switchStep(2)"
+            class="px-6 py-3 rounded-xl bg-editorial-teal hover:bg-editorial-tealDark text-white font-bold text-sm shadow-xs transition cursor-pointer inline-flex items-center gap-2"
+          >
+            <span>前往 02 練習活動</span>
+            <span>→</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ------------------------------------------------------------------- -->
+    <!-- 步驟 02：三個循序漸進且主題連貫的練習活動                             -->
+    <!-- ------------------------------------------------------------------- -->
+    <section id="panel-step-2" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-editorial-line p-6 sm:p-8 shadow-2xs space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-editorial-line">
+          <div>
+            <span class="text-xs font-extrabold px-3 py-1 rounded-full bg-editorial-tealSoft text-editorial-tealDark">
+              02 設計三個練習活動
+            </span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-editorial-ink mt-2">
+              漸進式流暢度任務：從「短句意群」到「911 完整報案」
+            </h2>
+            <p class="text-xs sm:text-sm text-editorial-muted mt-1">
+              三個活動圍繞同一場歌劇院火警展開，難度由淺入深。點選「進入錄音與回饋」即可開始練習。
+            </p>
+          </div>
+          <div class="px-4 py-2 rounded-xl bg-editorial-bg border border-editorial-line text-xs font-bold text-editorial-ink shrink-0">
+            已完成：<span id="step2-completed-count" class="text-editorial-teal text-sm">0</span> / 3 活動
+          </div>
+        </div>
+
+        <div id="activities-list" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- 動態渲染三個活動卡片 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ------------------------------------------------------------------- -->
+    <!-- 步驟 03：錄音與 AI 回饋                                             -->
+    <!-- ------------------------------------------------------------------- -->
+    <section id="panel-step-3" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-editorial-line p-6 sm:p-8 shadow-2xs space-y-6">
+        <!-- 標題與活動切換列 -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-editorial-line">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-extrabold px-3 py-1 rounded-full bg-editorial-tealSoft text-editorial-tealDark">
+                03 錄音與 AI 回饋
+              </span>
+              <span id="act3-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-editorial-crimsonSoft text-editorial-crimson">
+                活動 1／3
+              </span>
+            </div>
+            <h2 id="act3-title" class="text-xl sm:text-2xl font-extrabold text-editorial-ink mt-2"></h2>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="selectActivityForRecording(0)" data-rec-tab="0" class="rec-tab px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer bg-editorial-teal text-white border-editorial-teal">
+              活動 1：短句意群
+            </button>
+            <button type="button" onclick="selectActivityForRecording(1)" data-rec-tab="1" class="rec-tab px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer bg-white text-editorial-ink border-editorial-line hover:border-editorial-teal">
+              活動 2：接線員追問
+            </button>
+            <button type="button" onclick="selectActivityForRecording(2)" data-rec-tab="2" class="rec-tab px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer bg-white text-editorial-ink border-editorial-line hover:border-editorial-teal">
+              活動 3：完整報案
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- 左側：場景圖、流暢語塊腳本、錄音與播放匯出 -->
+          <div class="lg:col-span-7 space-y-5">
+            <!-- 活動實景與提示腳本 -->
+            <div class="rounded-2xl bg-editorial-bg border border-editorial-line overflow-hidden">
+              <div class="grid grid-cols-1 sm:grid-cols-12">
+                <div class="sm:col-span-5 scene-frame min-h-[160px] bg-slate-900">
+                  <img
+                    id="act3-scene-img"
+                    src="image_generation_content/14822598814238654660"
+                    alt="活動情境照片"
+                    onerror="this.onerror=null;this.src='https://placehold.co/600x400/102a38/ffffff?text=Opera+Emergency+Scene';"
+                    class="scene-photo"
+                  />
+                </div>
+                <div class="sm:col-span-7 p-4 sm:p-5 flex flex-col justify-between space-y-3">
+                  <div>
+                    <div id="act3-scene-caption" class="text-xs font-bold text-editorial-teal mb-1"></div>
+                    <p id="act3-prompt-zh" class="text-xs sm:text-sm text-editorial-ink leading-relaxed"></p>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onclick="playModelCadence()"
+                      class="px-3 py-1.5 rounded-xl bg-white hover:bg-editorial-tealSoft text-editorial-tealDark border border-editorial-teal/30 text-xs font-bold transition cursor-pointer inline-flex items-center gap-1.5"
+                    >
+                      <span>🔊</span>
+                      <span>聆聽流暢節奏示範</span>
+                    </button>
+                    <span id="act3-pace-hint" class="text-[11px] text-editorial-muted font-medium"></span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 意群（Chunks）拆解顯示 -->
+              <div class="p-4 sm:p-5 bg-white border-t border-editorial-line space-y-2.5">
+                <div class="flex items-center justify-between text-xs font-bold text-editorial-muted">
+                  <span>流暢語塊拆解（Fluency Chunks — 依「/」順暢串連）</span>
+                  <span class="text-editorial-teal">建議語速：<span id="act3-target-wpm">130</span> WPM</span>
+                </div>
+                <div id="act3-chunks-box" class="flex flex-wrap gap-2"></div>
+                <p id="act3-full-script" class="text-sm font-semibold text-editorial-ink pt-2 border-t border-slate-100 leading-relaxed"></p>
+              </div>
+            </div>
+
+            <!-- 錄音控制與音檔播放/匯出 -->
+            <div class="rounded-2xl border-2 border-editorial-line bg-white p-5 space-y-4">
+              <div class="flex items-center justify-between gap-3 flex-wrap">
+                <div class="flex items-center gap-2.5">
+                  <span id="rec-indicator-dot" class="w-3 h-3 rounded-full bg-slate-300"></span>
+                  <div>
+                    <div id="rec-state-label" class="text-sm font-extrabold text-editorial-ink">準備錄音</div>
+                    <div class="text-xs text-editorial-muted">
+                      可直接使用麥克風錄音；若無麥克風或遭封鎖，也可點選「模擬語音測試」體驗完整流暢度分析。
+                    </div>
+                  </div>
+                </div>
+                <div id="rec-elapsed-clock" class="font-mono text-base font-extrabold text-editorial-teal bg-editorial-tealSoft px-3.5 py-1 rounded-xl">
+                  00:00
+                </div>
+              </div>
+
+              <!-- 即時音量/節奏計 -->
+              <div class="h-11 rounded-xl bg-editorial-bg border border-editorial-line px-4 flex items-center justify-center gap-1.5">
+                <span class="meter-bar-item w-1.5 h-3 rounded-full bg-slate-300"></span>
+                <span class="meter-bar-item w-1.5 h-5 rounded-full bg-slate-300"></span>
+                <span class="meter-bar-item w-1.5 h-7 rounded-full bg-slate-300"></span>
+                <span class="meter-bar-item w-1.5 h-4 rounded-full bg-slate-300"></span>
+                <span class="meter-bar-item w-1.5 h-8 rounded-full bg-slate-300"></span>
+                <span class="meter-bar-item w-1.5 h-6 rounded-full bg-slate-300"></span>
+                <span class="meter-bar-item w-1.5 h-4 rounded-full bg-slate-300"></span>
+                <span class="meter-bar-item w-1.5 h-7 rounded-full bg-slate-300"></span>
+                <span class="meter-bar-item w-1.5 h-5 rounded-full bg-slate-300"></span>
+                <span class="meter-bar-item w-1.5 h-3 rounded-full bg-slate-300"></span>
+                <span id="meter-status-text" class="ml-3 text-xs font-medium text-editorial-muted">
+                  等待錄音中...
+                </span>
+              </div>
+
+              <!-- 操作按鈕群 -->
+              <div class="flex flex-wrap items-center gap-2.5">
+                <button
+                  id="btn-record-start"
+                  type="button"
+                  onclick="startMicRecording()"
+                  class="px-4 py-2.5 rounded-xl bg-editorial-crimson hover:bg-rose-800 text-white text-xs sm:text-sm font-bold transition cursor-pointer inline-flex items-center gap-1.5 shadow-2xs"
+                >
+                  <span>🎙️</span>
+                  <span>開始錄音</span>
+                </button>
+
+                <button
+                  id="btn-record-stop"
+                  type="button"
+                  onclick="stopMicRecording()"
+                  disabled
+                  class="px-4 py-2.5 rounded-xl bg-editorial-ink hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-bold transition cursor-pointer inline-flex items-center gap-1.5"
+                >
+                  <span>⏹️</span>
+                  <span>結束並分析</span>
+                </button>
+
+                <button
+                  type="button"
+                  onclick="runSimulatedVoiceTest()"
+                  class="px-4 py-2.5 rounded-xl bg-editorial-amberSoft hover:bg-amber-200/80 text-editorial-amber border border-amber-300 text-xs sm:text-sm font-bold transition cursor-pointer inline-flex items-center gap-1.5"
+                >
+                  <span>⚡</span>
+                  <span>模擬語音測試</span>
+                </button>
+
+                <button
+                  type="button"
+                  onclick="rePracticeAndRecord()"
+                  class="px-4 py-2.5 rounded-xl bg-editorial-tealSoft hover:bg-teal-200/70 text-editorial-tealDark border border-editorial-teal/25 text-xs sm:text-sm font-bold transition cursor-pointer inline-flex items-center gap-1.5"
+                >
+                  <span>🔄</span>
+                  <span>重新練習及錄音</span>
+                </button>
+              </div>
+
+              <!-- 錄音回放與音檔匯出 -->
+              <div id="audio-output-box" class="hidden pt-4 border-t border-editorial-line space-y-3">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <span class="text-xs font-extrabold text-editorial-teal">🎧 錄音播放與音檔匯出</span>
+                  <button
+                    type="button"
+                    onclick="exportAudioFile()"
+                    class="px-3.5 py-1.5 rounded-xl bg-editorial-teal hover:bg-editorial-tealDark text-white text-xs font-bold transition cursor-pointer inline-flex items-center gap-1.5"
+                  >
+                    <span>⬇️</span>
+                    <span>匯出錄音檔</span>
+                  </button>
+                </div>
+                <audio id="recorded-audio-player" controls class="w-full"></audio>
+                <p id="audio-output-desc" class="text-xs text-editorial-muted"></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右側：911 調度台視覺 + AI 流暢度分析回饋 -->
+          <div class="lg:col-span-5">
+            <div class="h-full rounded-2xl bg-editorial-ink text-white overflow-hidden flex flex-col justify-between shadow-sm">
+              <div>
+                <!-- 調度台情境橫幅 -->
+                <div class="relative h-32 scene-frame bg-slate-900">
+                  <img
+                    src="image_generation_content/1674456372009720145"
+                    alt="911 緊急調度中心"
+                    onerror="this.onerror=null;this.src='https://placehold.co/640x240/102a38/e6f3f1?text=911+Emergency+Dispatch';"
+                    class="scene-photo opacity-80"
+                  />
+                  <div class="absolute inset-0 bg-gradient-to-t from-editorial-ink via-editorial-ink/50 to-transparent flex items-end p-4">
+                    <div class="flex items-center justify-between w-full gap-2">
+                      <div>
+                        <div class="text-xs font-bold text-teal-300">911 DISPATCH & AI FLUENCY COACH</div>
+                        <div class="text-sm font-extrabold text-white">AI 流暢度診斷回饋</div>
+                      </div>
+                      <span id="ai-score-pill" class="px-3 py-1 rounded-full bg-white/15 text-teal-200 text-xs font-bold">
+                        尚未分析
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 空白提示狀態 -->
+                <div id="ai-empty-view" class="p-6 text-center space-y-3">
+                  <div class="text-3xl">🎙️</div>
+                  <p class="text-sm font-bold text-teal-100">
+                    完成本活動錄音或「模擬語音測試」後，查看流暢度分析
+                  </p>
+                  <p class="text-xs text-slate-300 leading-relaxed">
+                    AI 會根據你的語速（WPM）、意群連貫性與贅詞/停頓狀況提供具體改善建議；你可隨時點選「重新練習及錄音」再次挑戰。
+                  </p>
+                </div>
+
+                <!-- 分析結果狀態 -->
+                <div id="ai-result-view" class="hidden p-5 space-y-4">
+                  <div class="grid grid-cols-3 gap-2">
+                    <div class="rounded-xl bg-white/10 p-3 text-center">
+                      <div class="text-[11px] text-teal-200">預估語速</div>
+                      <div id="ai-stat-wpm" class="text-lg font-extrabold text-white mt-0.5">--</div>
+                      <div class="text-[10px] text-slate-300">WPM</div>
+                    </div>
+                    <div class="rounded-xl bg-white/10 p-3 text-center">
+                      <div class="text-[11px] text-teal-200">停頓/贅詞</div>
+                      <div id="ai-stat-fillers" class="text-lg font-extrabold text-amber-300 mt-0.5">--</div>
+                      <div class="text-[10px] text-slate-300">次評估</div>
+                    </div>
+                    <div class="rounded-xl bg-white/10 p-3 text-center">
+                      <div class="text-[11px] text-teal-200">流暢分數</div>
+                      <div id="ai-stat-score" class="text-lg font-extrabold text-emerald-300 mt-0.5">--</div>
+                      <div class="text-[10px] text-slate-300">/ 100</div>
+                    </div>
+                  </div>
+
+                  <div class="rounded-xl bg-white/5 border border-white/10 p-3">
+                    <div class="text-[11px] font-bold text-teal-200 mb-1">口說捕捉 / 語流紀錄</div>
+                    <p id="ai-transcript-text" class="text-xs text-slate-100 leading-relaxed italic"></p>
+                  </div>
+
+                  <div class="space-y-2.5 text-xs">
+                    <div class="rounded-xl bg-emerald-500/15 border border-emerald-400/30 p-3">
+                      <div class="font-bold text-emerald-300 mb-0.5">✓ 流暢亮點</div>
+                      <p id="ai-strength-text" class="text-slate-100 leading-relaxed"></p>
+                    </div>
+                    <div class="rounded-xl bg-amber-500/15 border border-amber-400/30 p-3">
+                      <div class="font-bold text-amber-300 mb-0.5">⚡ 具體改善建議</div>
+                      <p id="ai-tip-text" class="text-slate-100 leading-relaxed"></p>
+                    </div>
+                  </div>
+
+                  <div id="ai-attempt-counter" class="text-[11px] text-teal-200/80 font-medium"></div>
+                </div>
+              </div>
+
+              <!-- 底部操作 -->
+              <div class="p-4 sm:p-5 border-t border-white/15 flex items-center justify-between gap-2 flex-wrap">
+                <button
+                  type="button"
+                  onclick="rePracticeAndRecord()"
+                  class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition cursor-pointer"
+                >
+                  ↺ 重新練習及錄音
+                </button>
+                <button
+                  id="btn-next-step-from-act"
+                  type="button"
+                  onclick="goToNextActivityOrSummary()"
+                  class="px-4 py-2 rounded-xl bg-teal-400 hover:bg-teal-300 text-editorial-ink text-xs font-extrabold transition cursor-pointer"
+                >
+                  下一個活動 →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ------------------------------------------------------------------- -->
+    <!-- 步驟 04：學習總結與下一步                                             -->
+    <!-- ------------------------------------------------------------------- -->
+    <section id="panel-step-4" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-editorial-line overflow-hidden shadow-2xs">
+        <!-- 總結橫幅搭配安全出口/疏散場景圖 -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 border-b border-editorial-line">
+          <div class="lg:col-span-4 scene-frame min-h-[190px] bg-slate-900">
+            <img
+              src="image_generation_content/6060605061250464275"
+              alt="歌劇院安全出口標誌與走廊"
+              onerror="this.onerror=null;this.src='https://placehold.co/640x360/123524/ffffff?text=Exit+Route+Summary';"
+              class="scene-photo"
+            />
+          </div>
+          <div class="lg:col-span-8 p-6 sm:p-8 flex flex-col justify-between gap-4">
+            <div>
+              <span class="text-xs font-extrabold px-3 py-1 rounded-full bg-editorial-tealSoft text-editorial-tealDark">
+                04 學習總結與下一步
+              </span>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-editorial-ink mt-2">
+                歌劇院火警流暢度訓練總結報告
+              </h2>
+              <p class="text-xs sm:text-sm text-editorial-muted mt-1 leading-relaxed">
+                整合三個練習活動的流暢度表現，檢視你的優勢、待改善之處與下一步練習建議，並可匯出總結報告或重新開始。
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onclick="exportSummaryReport()"
+                class="px-4 py-2.5 rounded-xl bg-editorial-teal hover:bg-editorial-tealDark text-white text-xs sm:text-sm font-bold transition cursor-pointer inline-flex items-center gap-1.5"
+              >
+                <span>📄</span>
+                <span>匯出學習總結 (.txt)</span>
+              </button>
+              <button
+                type="button"
+                onclick="resetAllProgress()"
+                class="px-4 py-2.5 rounded-xl bg-editorial-bg hover:bg-slate-200/80 text-editorial-ink border border-editorial-line text-xs sm:text-sm font-bold transition cursor-pointer inline-flex items-center gap-1.5"
+              >
+                <span>🔁</span>
+                <span>重新開始整輪訓練</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="summary-dynamic-body" class="p-6 sm:p-8 space-y-6">
+          <!-- 由 JavaScript 動態產生總結內容 -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 底部流程提示 -->
+  <footer class="bg-white border-t border-editorial-line py-4 px-4 text-center">
+    <p class="text-xs sm:text-sm font-bold text-editorial-teal">
+      01 設定學習目標 → 02 練習活動 → 03 錄音與 AI 回饋 → 04 學習總結與下一步
+    </p>
+    <p class="text-[11px] text-editorial-muted mt-1">
+      AI Speaking Coach・歌劇院火災報警流暢度特訓互動網頁
+    </p>
+  </footer>
+
+  <script>
+    // =======================================================================
+    // 1. 情境與活動資料定義
+    // =======================================================================
+    const SCENES = [
+      {
+        img: 'image_generation_content/2421902825152595394',
+        title: '歌劇院主廳與舞台全景（Grand Opera House Auditorium）',
+        desc: '晚間演出進行中，舞台左側布幕後方突然冒出煙霧。你需要沉著報出確切地點，讓消防單位快速掌握現場。'
+      },
+      {
+        img: 'image_generation_content/14822598814238654660',
+        title: '舞台左側布幕與細微煙霧（Stage Left Curtain & Smoke）',
+        desc: '活動 1 場景：在舞台側邊發現火光與煙霧竄出，第一時間拿起緊急電話，把「起火＋位置」用流暢意群說清楚。'
+      },
+      {
+        img: 'image_generation_content/6060605061250464275',
+        title: '安全出口標誌與大理石走廊（Illuminated Exit Sign & Hallway）',
+        desc: '活動 2 & 3 場景：煙霧向走廊擴散，引導觀眾與工作人員沿安全出口疏散，向 911 清楚回報煙勢、人數與出口位置。'
+      },
+      {
+        img: 'image_generation_content/1674456372009720145',
+        title: '911 緊急派遣調度中心（Emergency Dispatch Desk）',
+        desc: '接線員正在記錄火警座標、煙霧蔓延速度與疏散進度；流暢、穩定的語句能大幅縮短溝通時間。'
+      }
+    ];
+
+    const ACTIVITIES = [
+      {
+        id: 0,
+        badge: '活動 1／3・基礎暖身',
+        levelTag: '難度 1/3 · 短句意群',
+        title: '第一報：發現舞台左側起火，流暢報出位置',
+        sceneImg: 'image_generation_content/14822598814238654660',
+        sceneCaption: '🎭 場景：舞台左側布幕旁冒出煙霧',
+        promptZh: '你剛在歌劇院舞台左側看見火光與煙霧。請把地點與火警資訊分成自然意群，一口氣連貫說出，不要在字與字之間停頓卡詞。',
+        paceHint: '重點：連讀 "There\'s a fire" 與 "near stage left"',
+        chunks: [
+          "There's a fire",
+          "near the stage left curtain",
+          "at the Grand Opera House."
+        ],
+        fullScript: "There's a fire near the stage left curtain at the Grand Opera House.",
+        keywords: ['fire', 'stage', 'left', 'curtain', 'opera', 'house'],
+        simTranscript: "There's a fire near the stage left curtain at the Grand Opera House."
+      },
+      {
+        id: 1,
+        badge: '活動 2／3・進階應對',
+        levelTag: '難度 2/3 · 接線員追問',
+        title: '第二報：回應 911 追問煙霧、傷患與疏散狀況',
+        sceneImg: 'image_generation_content/6060605061250464275',
+        sceneCaption: '📞 場景：接線員追問煙霧擴散與人員疏散',
+        promptZh: '911 接線員問你煙有多大、有沒有人受傷、觀眾是否正在撤離。請用 "while" 或 "and" 順暢連接兩個意群，避免用 um / uh 拖延。',
+        paceHint: '重點：轉折詞 "while" 前後保持語流平穩',
+        chunks: [
+          "Light smoke is spreading into the hallway,",
+          "no one is injured yet,",
+          "and staff are guiding guests out."
+        ],
+        fullScript: "Light smoke is spreading into the hallway, no one is injured yet, and staff are guiding guests out.",
+        keywords: ['smoke', 'spreading', 'hallway', 'injured', 'staff', 'guests'],
+        simTranscript: "Light smoke is spreading into the hallway, no one is injured yet, and staff are guiding guests out."
+      },
+      {
+        id: 2,
+        badge: '活動 3／3・實戰整合',
+        levelTag: '難度 3/3 · 完整報案',
+        title: '第三報：完整 911 火警通報（地點、火勢、出口）',
+        sceneImg: 'image_generation_content/6060605061250464275',
+        sceneCaption: '🚨 場景：走廊與安全出口現場完整報案',
+        promptZh: '警報聲響起，請整合「請求消防車＋歌劇院地點＋起火處＋疏散出口」，以穩健且流暢的節奏完成一段完整報案。',
+        paceHint: '重點：整段約 26 詞，保持均勻節奏與清楚換氣',
+        chunks: [
+          "Send fire trucks right away",
+          "to the Grand Opera House.",
+          "The fire started backstage,",
+          "and everyone is moving toward Exit East."
+        ],
+        fullScript: "Send fire trucks right away to the Grand Opera House. The fire started backstage, and everyone is moving toward Exit East.",
+        keywords: ['fire', 'trucks', 'opera', 'house', 'backstage', 'exit', 'east'],
+        simTranscript: "Send fire trucks right away to the Grand Opera House. The fire started backstage, and everyone is moving toward Exit East."
+      }
+    ];
+
+    const FOCUS_LABELS = {
+      chunking: '意群連貫 Chunking',
+      fillers: '減少贅詞與卡頓',
+      pacing: '穩定語速與節奏'
+    };
+
+    // =======================================================================
+    // 2. 應用程式狀態
+    // =======================================================================
+    const state = {
+      step: 1,
+      focus: 'chunking',
+      targetWpm: 130,
+      activityIndex: 0,
+      results: {
+        0: null,
+        1: null,
+        2: null
+      }
+    };
+
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let micStream = null;
+    let speechRecInstance = null;
+    let capturedSpeechText = '';
+    let recordingTimer = null;
+    let elapsedSec = 0;
+    let recordingActive = false;
+
+    // =======================================================================
+    // 3. 初始化
+    // =======================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      renderActivitiesCards();
+      renderActivityWorkspace();
+      renderFinalSummary();
+      switchStep(1);
+    });
+
+    function showNotice(msg, kind = 'info') {
+      const bar = document.getElementById('notice-bar');
+      const box = document.getElementById('notice-box');
+      const text = document.getElementById('notice-text');
+
+      box.className = 'rounded-xl px-4 py-3 text-xs sm:text-sm font-medium flex items-center justify-between gap-3 border';
+      if (kind === 'error') {
+        box.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-900');
+      } else if (kind === 'success') {
+        box.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+      } else {
+        box.classList.add('bg-editorial-tealSoft', 'border-editorial-teal/30', 'text-editorial-tealDark');
+      }
+
+      text.textContent = msg;
+      bar.classList.remove('hidden');
+    }
+
+    function hideNotice() {
+      document.getElementById('notice-bar').classList.add('hidden');
+    }
+
+    function switchStep(stepNum) {
+      if (recordingActive) {
+        showNotice('正在錄音中，請先按「結束並分析」再切換步驟。', 'error');
+        return;
+      }
+
+      state.step = stepNum;
+      for (let i = 1; i <= 4; i++) {
+        const panel = document.getElementById(`panel-step-${i}`);
+        const tab = document.getElementById(`step-tab-${i}`);
+        const badge = tab.querySelector('span:first-child');
+
+        if (i === stepNum) {
+          panel.classList.remove('hidden');
+          tab.className = 'flex items-center gap-2 px-3 py-2 rounded-xl border text-left transition cursor-pointer bg-editorial-teal text-white border-editorial-teal shadow-2xs';
+          badge.className = 'w-5 h-5 rounded-full bg-white/20 text-white text-[11px] font-bold flex items-center justify-center shrink-0';
+        } else {
+          panel.classList.add('hidden');
+          tab.className = 'flex items-center gap-2 px-3 py-2 rounded-xl border text-left transition cursor-pointer bg-white text-editorial-ink border-editorial-line hover:border-editorial-teal/50';
+          badge.className = 'w-5 h-5 rounded-full bg-editorial-tealSoft text-editorial-tealDark text-[11px] font-bold flex items-center justify-center shrink-0';
+        }
+      }
+
+      if (stepNum === 2) {
+        renderActivitiesCards();
+      } else if (stepNum === 3) {
+        renderActivityWorkspace();
+      } else if (stepNum === 4) {
+        renderFinalSummary();
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =======================================================================
+    // 4. 步驟 01 互動邏輯
+    // =======================================================================
+    function selectFluencyFocus(focusKey) {
+      state.focus = focusKey;
+      document.querySelectorAll('.focus-card').forEach((card) => {
+        const active = card.getAttribute('data-focus') === focusKey;
+        const check = card.querySelector('.focus-check');
+        if (active) {
+          card.className = 'focus-card text-left p-5 rounded-2xl border-2 transition cursor-pointer bg-editorial-tealSoft/55 border-editorial-teal';
+          check.classList.remove('hidden');
+        } else {
+          card.className = 'focus-card text-left p-5 rounded-2xl border-2 transition cursor-pointer bg-white border-editorial-line hover:border-editorial-teal/50';
+          check.classList.add('hidden');
+        }
+      });
+      document.getElementById('current-focus-label').textContent = FOCUS_LABELS[focusKey];
+      showNotice(`已設定流暢度焦點：${FOCUS_LABELS[focusKey]}`, 'info');
+    }
+
+    function selectTargetWpm(wpm) {
+      state.targetWpm = Number(wpm);
+      document.getElementById('target-wpm-badge').textContent = `${wpm} WPM`;
+      document.querySelectorAll('.wpm-btn').forEach((btn) => {
+        const isMatch = Number(btn.getAttribute('data-wpm')) === state.targetWpm;
+        btn.className = isMatch
+          ? 'wpm-btn py-2 px-2.5 rounded-xl border text-xs font-bold transition cursor-pointer bg-editorial-teal text-white border-editorial-teal'
+          : 'wpm-btn py-2 px-2.5 rounded-xl border text-xs font-bold transition cursor-pointer bg-white text-editorial-ink border-editorial-line hover:border-editorial-teal';
+      });
+    }
+
+    function previewScene(idx) {
+      const scene = SCENES[idx];
+      if (!scene) return;
+      document.getElementById('spotlight-img').src = scene.img;
+      document.getElementById('spotlight-title').textContent = scene.title;
+      document.getElementById('spotlight-desc').textContent = scene.desc;
+
+      document.querySelectorAll('.scene-thumb-btn').forEach((btn, i) => {
+        btn.className = i === idx
+          ? 'scene-thumb-btn group text-left rounded-xl overflow-hidden border-2 border-editorial-teal bg-white transition cursor-pointer'
+          : 'scene-thumb-btn group text-left rounded-xl overflow-hidden border border-editorial-line hover:border-editorial-teal bg-white transition cursor-pointer';
+      });
+    }
+
+    // =======================================================================
+    // 5. 步驟 02 活動卡片渲染
+    // =======================================================================
+    function renderActivitiesCards() {
+      const listEl = document.getElementById('activities-list');
+      const doneCount = Object.values(state.results).filter(Boolean).length;
+      document.getElementById('step2-completed-count').textContent = doneCount;
+
+      listEl.innerHTML = ACTIVITIES.map((act) => {
+        const res = state.results[act.id];
+        const badgeHtml = res
+          ? `<span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">✓ 已完成（${res.fluencyScore} 分）</span>`
+          : `<span class="text-xs font-bold px-2.5 py-1 rounded-full bg-editorial-bg text-editorial-muted">未錄音</span>`;
+
+        return `
+          <article class="rounded-2xl border border-editorial-line bg-editorial-bg/60 hover:bg-white hover:border-editorial-teal/50 overflow-hidden flex flex-col justify-between transition shadow-2xs">
+            <div>
+              <div class="h-44 scene-frame bg-slate-900 relative">
+                <img
+                  src="${act.sceneImg}"
+                  alt="${escapeHtml(act.title)}"
+                  onerror="this.onerror=null;this.src='https://placehold.co/640x360/102a38/ffffff?text=Opera+Fire+Activity';"
+                  class="scene-photo"
+                />
+                <span class="absolute top-3 left-3 text-xs font-bold px-2.5 py-1 rounded-full bg-slate-950/75 text-white backdrop-blur-xs">
+                  ${act.levelTag}
+                </span>
+              </div>
+
+              <div class="p-5 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold text-editorial-teal">${act.badge}</span>
+                  ${badgeHtml}
+                </div>
+                <h3 class="text-base font-extrabold text-editorial-ink leading-snug">${act.title}</h3>
+                <p class="text-xs sm:text-sm text-editorial-muted leading-relaxed">${act.promptZh}</p>
+
+                <div class="rounded-xl bg-white border border-editorial-line p-3">
+                  <div class="text-[11px] font-bold text-editorial-muted mb-1">目標流暢句型</div>
+                  <p class="text-xs sm:text-sm font-semibold text-editorial-ink leading-relaxed">"${act.fullScript}"</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="px-5 pb-5">
+              <button
+                type="button"
+                onclick="openActivityRecording(${act.id})"
+                class="w-full py-2.5 px-4 rounded-xl bg-editorial-teal hover:bg-editorial-tealDark text-white text-xs sm:text-sm font-bold transition cursor-pointer flex items-center justify-center gap-1.5"
+              >
+                <span>${res ? '重新練習與錄音' : '進入錄音與回饋'}</span>
+                <span>→</span>
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function openActivityRecording(idx) {
+      state.activityIndex = idx;
+      switchStep(3);
+    }
+
+    // =======================================================================
+    // 6. 步驟 03 錄音、回放、匯出與流暢度 AI 分析
+    // =======================================================================
+    function selectActivityForRecording(idx) {
+      if (recordingActive) {
+        showNotice('請先按「結束並分析」再切換活動。', 'error');
+        return;
+      }
+      state.activityIndex = idx;
+      renderActivityWorkspace();
+    }
+
+    function renderActivityWorkspace() {
+      const act = ACTIVITIES[state.activityIndex];
+
+      document.querySelectorAll('.rec-tab').forEach((btn) => {
+        const idx = Number(btn.getAttribute('data-rec-tab'));
+        btn.className = idx === act.id
+          ? 'rec-tab px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer bg-editorial-teal text-white border-editorial-teal'
+          : 'rec-tab px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer bg-white text-editorial-ink border-editorial-line hover:border-editorial-teal';
+      });
+
+      document.getElementById('act3-badge').textContent = act.badge;
+      document.getElementById('act3-title').textContent = act.title;
+      document.getElementById('act3-scene-img').src = act.sceneImg;
+      document.getElementById('act3-scene-caption').textContent = act.sceneCaption;
+      document.getElementById('act3-prompt-zh').textContent = act.promptZh;
+      document.getElementById('act3-pace-hint').textContent = act.paceHint;
+      document.getElementById('act3-target-wpm').textContent = state.targetWpm;
+      document.getElementById('act3-full-script').textContent = `完整參考句：${act.fullScript}`;
+
+      const chunksBox = document.getElementById('act3-chunks-box');
+      chunksBox.innerHTML = act.chunks.map((chunk, i) => `
+        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-editorial-tealSoft text-editorial-tealDark border border-editorial-teal/25 text-xs font-bold">
+          <span class="w-4 h-4 rounded-full bg-editorial-teal text-white text-[10px] flex items-center justify-center">${i + 1}</span>
+          <span>${escapeHtml(chunk)}</span>
+        </span>
+      `).join('');
+
+      const nextBtn = document.getElementById('btn-next-step-from-act');
+      nextBtn.textContent = act.id < ACTIVITIES.length - 1 ? '下一個活動 →' : '查看 04 學習總結 →';
+
+      const saved = state.results[act.id];
+      if (saved) {
+        showAudioOutput(saved.audioUrl, saved.isSimulated, saved.durationSec);
+        showAiResult(saved);
+      } else {
+        hideAudioOutput();
+        showAiEmpty();
+      }
+
+      setClock(0);
+      setMeterRunning(false);
+    }
+
+    function playModelCadence() {
+      const act = ACTIVITIES[state.activityIndex];
+      if (!('speechSynthesis' in window)) {
+        showNotice('此瀏覽器不支援語音合成，請參考上方意群分組以均勻節奏朗讀。', 'info');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(act.fullScript);
+      utter.lang = 'en-US';
+      utter.rate = Math.min(1.25, Math.max(0.8, state.targetWpm / 130));
+      window.speechSynthesis.speak(utter);
+      showNotice(`正在播放流暢節奏示範（基準語速 ${state.targetWpm} WPM）...`, 'info');
+    }
+
+    async function startMicRecording() {
+      if (recordingActive) return;
+      hideNotice();
+      recordedChunks = [];
+      capturedSpeechText = '';
+      elapsedSec = 0;
+      setClock(0);
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showNotice('此環境不支援麥克風錄音，已為你啟動「模擬語音測試」。', 'info');
+        runSimulatedVoiceTest();
+        return;
+      }
+
+      try {
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaRecorder = new MediaRecorder(micStream);
+
+        mediaRecorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) {
+            recordedChunks.push(ev.data);
+          }
+        };
+
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(recordedChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+          const audioUrl = URL.createObjectURL(blob);
+          const durationSec = Math.max(2, elapsedSec);
+          processRecordingResult({
+            audioUrl,
+            blob,
+            durationSec,
+            isSimulated: false,
+            transcript: capturedSpeechText.trim()
+          });
+          releaseMicStream();
+        };
+
+        const SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SpeechRecognitionCtor) {
+          try {
+            speechRecInstance = new SpeechRecognitionCtor();
+            speechRecInstance.lang = 'en-US';
+            speechRecInstance.interimResults = true;
+            speechRecInstance.continuous = true;
+            speechRecInstance.onresult = (event) => {
+              let out = '';
+              for (let i = 0; i < event.results.length; i++) {
+                out += event.results[i][0].transcript + ' ';
+              }
+              capturedSpeechText = out.trim();
+            };
+            speechRecInstance.start();
+          } catch (e) {
+            speechRecInstance = null;
+          }
+        }
+
+        mediaRecorder.start();
+        recordingActive = true;
+        setRecordingButtons(true);
+
+        recordingTimer = setInterval(() => {
+          elapsedSec += 1;
+          setClock(elapsedSec);
+          if (elapsedSec >= 40) {
+            stopMicRecording();
+          }
+        }, 1000);
+      } catch (err) {
+        releaseMicStream();
+        showNotice('無法啟用麥克風（或權限未開啟），已改用「模擬語音測試」讓你直接體驗 AI 流暢度回饋。', 'info');
+        runSimulatedVoiceTest();
+      }
+    }
+
+    function stopMicRecording() {
+      if (!recordingActive) return;
+      recordingActive = false;
+      clearInterval(recordingTimer);
+      setRecordingButtons(false);
+
+      if (speechRecInstance) {
+        try {
+          speechRecInstance.stop();
+        } catch (e) {}
+        speechRecInstance = null;
+      }
+
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.stop();
+      }
+    }
+
+    function releaseMicStream() {
+      if (micStream) {
+        micStream.getTracks().forEach((t) => t.stop());
+        micStream = null;
+      }
+    }
+
+    function runSimulatedVoiceTest() {
+      if (recordingActive) return;
+      const act = ACTIVITIES[state.activityIndex];
+      const simSec = act.id === 0 ? 5 : act.id === 1 ? 8 : 10;
+      const wavBlob = buildSampleToneWav(1.1);
+      const audioUrl = URL.createObjectURL(wavBlob);
+      setClock(simSec);
+
+      processRecordingResult({
+        audioUrl,
+        blob: wavBlob,
+        durationSec: simSec,
+        isSimulated: true,
+        transcript: act.simTranscript
+      });
+      showNotice('已完成「模擬語音測試」，AI 已產生流暢度診斷與改善建議！', 'success');
+    }
+
+    function processRecordingResult({ audioUrl, blob, durationSec, isSimulated, transcript }) {
+      const act = ACTIVITIES[state.activityIndex];
+      const prevAttempt = state.results[act.id] ? state.results[act.id].attemptCount : 0;
+      const attemptCount = prevAttempt + 1;
+
+      const evalData = analyzeFluencyPerformance({
+        activity: act,
+        durationSec,
+        transcript,
+        focus: state.focus,
+        targetWpm: state.targetWpm,
+        isSimulated,
+        attemptCount
+      });
+
+      const record = {
+        activityId: act.id,
+        audioUrl,
+        blob,
+        durationSec,
+        isSimulated,
+        attemptCount,
+        wpm: evalData.wpm,
+        fillers: evalData.fillers,
+        fluencyScore: evalData.fluencyScore,
+        transcriptDisplay: evalData.transcriptDisplay,
+        strength: evalData.strength,
+        tip: evalData.tip
+      };
+
+      state.results[act.id] = record;
+      showAudioOutput(audioUrl, isSimulated, durationSec);
+      showAiResult(record);
+      renderActivitiesCards();
+      renderFinalSummary();
+    }
+
+    function analyzeFluencyPerformance({ activity, durationSec, transcript, focus, targetWpm, isSimulated, attemptCount }) {
+      const clean = (transcript || '').trim();
+      const wordList = clean ? clean.split(/\s+/).filter(Boolean) : activity.fullScript.split(/\s+/);
+      const wordCount = Math.max(wordList.length, activity.fullScript.split(/\s+/).length);
+      const safeSec = Math.max(2, durationSec);
+      const wpm = Math.round((wordCount / safeSec) * 60);
+
+      const fillerHits = (clean.match(/\b(uh+|um+|er+|ah+|like)\b/gi) || []).length;
+      let fillers = fillerHits;
+      if (wpm < 85) fillers += 2;
+      else if (wpm < 105) fillers += 1;
+
+      const lower = clean.toLowerCase();
+      const matched = activity.keywords.filter((kw) => lower.includes(kw)).length;
+      const kwRatio = matched / activity.keywords.length;
+
+      const pacePenalty = Math.min(22, Math.round(Math.abs(wpm - targetWpm) * 0.3));
+      const attemptBonus = attemptCount > 1 ? 3 : 0;
+      let fluencyScore = 92 - pacePenalty - fillers * 5 + Math.round((kwRatio - 0.5) * 12) + attemptBonus;
+
+      if (isSimulated) {
+        fluencyScore = Math.min(95, Math.max(84, fluencyScore));
+      } else {
+        fluencyScore = Math.min(98, Math.max(58, fluencyScore));
+      }
+
+      const strength =
+        attemptCount > 1
+          ? `第 ${attemptCount} 次練習展現出重唸修正的企圖心，目前推估語速約 ${wpm} WPM，報案重點銜接更為自然。`
+          : `你完成了本情境的語流挑戰（推估語速 ${wpm} WPM，涵蓋 ${matched}/${activity.keywords.length} 個火警關鍵詞），能清楚傳達核心訊息。`;
+
+      let tip = '';
+      if (focus === 'chunking') {
+        tip = `【意群連貫】請把 "${activity.chunks[0]}" 連貫唸完再銜接 "${activity.chunks[1]}"，只在語塊邊界自然換氣，避免在短語中間停頓。`;
+      } else if (focus === 'fillers') {
+        tip = `【減少贅詞】遇到地點或疏散動作時，若需要 0.5 秒整理語句，先安靜停頓再接續，避免使用 uh / um 填補空檔。`;
+      } else {
+        tip = `【穩定語速】目前語速 ${wpm} WPM（目標 ${targetWpm} WPM）。${wpm > targetWpm + 15 ? '可稍微放慢節奏，讓關鍵字詞更清楚。' : wpm < targetWpm - 15 ? '可把同組意群串得更順暢，減少字間斷裂。' : '語速與目標相當貼近，請保持穩定的呼吸節奏。'}`;
+      }
+
+      const transcriptDisplay = clean
+        ? (isSimulated ? `[模擬語音] "${clean}"` : `"${clean}"`)
+        : `（未捕捉到逐字稿，已依 ${safeSec} 秒語流時長與情境關鍵詞進行流暢度估算）`;
+
+      return { wpm, fillers, fluencyScore, transcriptDisplay, strength, tip };
+    }
+
+    function showAiResult(rec) {
+      document.getElementById('ai-empty-view').classList.add('hidden');
+      document.getElementById('ai-result-view').classList.remove('hidden');
+      document.getElementById('ai-score-pill').textContent = `流暢度 ${rec.fluencyScore} 分`;
+      document.getElementById('ai-stat-wpm').textContent = `${rec.wpm}`;
+      document.getElementById('ai-stat-fillers').textContent = `${rec.fillers}`;
+      document.getElementById('ai-stat-score').textContent = `${rec.fluencyScore}`;
+      document.getElementById('ai-transcript-text').textContent = rec.transcriptDisplay;
+      document.getElementById('ai-strength-text').textContent = rec.strength;
+      document.getElementById('ai-tip-text').textContent = rec.tip;
+      document.getElementById('ai-attempt-counter').textContent = `本活動累計錄音/測試次數：第 ${rec.attemptCount} 次`;
+    }
+
+    function showAiEmpty() {
+      document.getElementById('ai-empty-view').classList.remove('hidden');
+      document.getElementById('ai-result-view').classList.add('hidden');
+      document.getElementById('ai-score-pill').textContent = '尚未分析';
+    }
+
+    function showAudioOutput(url, isSimulated, sec) {
+      document.getElementById('audio-output-box').classList.remove('hidden');
+      document.getElementById('recorded-audio-player').src = url;
+      document.getElementById('audio-output-desc').textContent = isSimulated
+        ? `模擬音檔（約 ${sec} 秒）— 可播放或匯出測試音檔；連接麥克風後可錄製個人實際發聲。`
+        : `麥克風錄音檔（約 ${sec} 秒）— 可回放檢查語流連貫度，或點選「匯出錄音檔」保存。`;
+    }
+
+    function hideAudioOutput() {
+      document.getElementById('audio-output-box').classList.add('hidden');
+      document.getElementById('recorded-audio-player').removeAttribute('src');
+    }
+
+    function exportAudioFile() {
+      const act = ACTIVITIES[state.activityIndex];
+      const rec = state.results[act.id];
+      if (!rec || !rec.audioUrl) {
+        showNotice('目前沒有可匯出的錄音檔，請先錄音或執行模擬語音測試。', 'error');
+        return;
+      }
+      const ext = rec.isSimulated ? 'wav' : 'webm';
+      const a = document.createElement('a');
+      a.href = rec.audioUrl;
+      a.download = `opera-fire-fluency-act${act.id + 1}.${ext}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showNotice(`已匯出活動 ${act.id + 1} 錄音檔（.${ext}）。`, 'success');
+    }
+
+    function rePracticeAndRecord() {
+      if (recordingActive) {
+        stopMicRecording();
+      }
+      const act = ACTIVITIES[state.activityIndex];
+      const prevCount = state.results[act.id] ? state.results[act.id].attemptCount : 0;
+      state.results[act.id] = null;
+      setClock(0);
+      setMeterRunning(false);
+      hideAudioOutput();
+      showAiEmpty();
+      renderActivitiesCards();
+      renderFinalSummary();
+      showNotice(`已清除前次紀錄（累計練習 ${prevCount} 次），請重新練習並錄音！`, 'info');
+    }
+
+    function goToNextActivityOrSummary() {
+      if (state.activityIndex < ACTIVITIES.length - 1) {
+        state.activityIndex += 1;
+        renderActivityWorkspace();
+        showNotice(`已切換至活動 ${state.activityIndex + 1}。`, 'info');
+      } else {
+        switchStep(4);
+      }
+    }
+
+    function setRecordingButtons(isRec) {
+      const dot = document.getElementById('rec-indicator-dot');
+      const label = document.getElementById('rec-state-label');
+      const btnStart = document.getElementById('btn-record-start');
+      const btnStop = document.getElementById('btn-record-stop');
+
+      if (isRec) {
+        dot.className = 'w-3 h-3 rounded-full bg-rose-600 live-dot';
+        label.textContent = '錄音中 — 請順暢唸出歌劇院火警資訊...';
+        btnStart.disabled = true;
+        btnStop.disabled = false;
+        setMeterRunning(true);
+      } else {
+        dot.className = 'w-3 h-3 rounded-full bg-emerald-500';
+        label.textContent = '錄音已完成';
+        btnStart.disabled = false;
+        btnStop.disabled = true;
+        setMeterRunning(false);
+      }
+    }
+
+    function setMeterRunning(running) {
+      document.querySelectorAll('.meter-bar-item').forEach((bar) => {
+        bar.className = running
+          ? 'meter-bar-item w-1.5 rounded-full bg-editorial-teal meter-bar'
+          : 'meter-bar-item w-1.5 h-4 rounded-full bg-slate-300';
+      });
+      document.getElementById('meter-status-text').textContent = running
+        ? '正在偵測語流節奏與停頓...'
+        : '等待錄音中...';
+    }
+
+    function setClock(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      document.getElementById('rec-elapsed-clock').textContent = `${m}:${s}`;
+    }
+
+    function buildSampleToneWav(durationSec = 1.1) {
+      const sampleRate = 16000;
+      const samples = Math.floor(sampleRate * durationSec);
+      const buf = new ArrayBuffer(44 + samples * 2);
+      const view = new DataView(buf);
+      const writeAscii = (off, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i));
+      };
+      writeAscii(0, 'RIFF');
+      view.setUint32(4, 36 + samples * 2, true);
+      writeAscii(8, 'WAVE');
+      writeAscii(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeAscii(36, 'data');
+      view.setUint32(40, samples * 2, true);
+
+      for (let i = 0; i < samples; i++) {
+        const t = i / sampleRate;
+        const env = Math.sin(Math.min(1, t / durationSec) * Math.PI);
+        const val = Math.sin(2 * Math.PI * 350 * t) * 0.16 * env;
+        view.setInt16(44 + i * 2, val * 32767, true);
+      }
+      return new Blob([buf], { type: 'audio/wav' });
+    }
+
+    // =======================================================================
+    // 7. 步驟 04 學習總結與下一步
+    // =======================================================================
+    function renderFinalSummary() {
+      const body = document.getElementById('summary-dynamic-body');
+      const doneItems = ACTIVITIES.map((act) => ({ act, rec: state.results[act.id] })).filter((x) => x.rec);
+
+      if (doneItems.length === 0) {
+        body.innerHTML = `
+          <div class="rounded-2xl bg-editorial-bg border border-editorial-line p-8 text-center space-y-3">
+            <div class="text-3xl">🎭</div>
+            <h3 class="text-base sm:text-lg font-extrabold text-editorial-ink">尚未完成任何練習活動錄音</h3>
+            <p class="text-xs sm:text-sm text-editorial-muted max-w-md mx-auto">
+              請先完成至少一個歌劇院火警報案活動的錄音或模擬語音測試，系統將為你統整流暢度平均分數、優點、待改善之處與下一步建議。
+            </p>
+            <button
+              type="button"
+              onclick="switchStep(2)"
+              class="px-5 py-2.5 rounded-xl bg-editorial-teal hover:bg-editorial-tealDark text-white text-xs sm:text-sm font-bold transition cursor-pointer"
+            >
+              前往 02 練習活動 →
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const avgScore = Math.round(doneItems.reduce((s, x) => s + x.rec.fluencyScore, 0) / doneItems.length);
+      const avgWpm = Math.round(doneItems.reduce((s, x) => s + x.rec.wpm, 0) / doneItems.length);
+      const totalFillers = doneItems.reduce((s, x) => s + x.rec.fillers, 0);
+
+      const strengthsSummary = `你在歌劇院火警情境中展現出穩定的報案架構與語流推進（平均流暢分數 ${avgScore} 分、平均語速 ${avgWpm} WPM），能在「${FOCUS_LABELS[state.focus]}」目標下逐步串連地點、煙霧與疏散資訊。`;
+
+      const improvementsSummary =
+        totalFillers > 2
+          ? `目前累計約 ${totalFillers} 次停頓/贅詞評估，特別是在補充疏散細節或連接詞轉換時較容易放慢或猶豫；建議先在心裡抓好下一個意群再開口。`
+          : `停頓與贅詞控制相當理想（累計約 ${totalFillers} 次），接下來可挑戰在不看提示句的情況下，把三個情境串成一段不中斷的 911 報案。`;
+
+      const nextActions = [
+        '【遮蔽腳本盲說練習】先看一次「流暢語塊拆解」，接著移開視線，以目標語速連續說出舞台起火與疏散路線。',
+        '【12 秒緊急報案限時挑戰】計時 12 秒，練習清楚說出「歌劇院名稱＋起火位置＋出口方向」，訓練高壓下的流暢度。',
+        '【跨情境流暢度移轉】將同樣的意群分組與短暫換氣技巧，應用在車站廣播、飯店火警或辦公室緊急疏散口說練習中。'
+      ];
+
+      body.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="rounded-2xl bg-editorial-tealSoft/70 border border-editorial-teal/20 p-5">
+            <div class="text-xs font-bold text-editorial-tealDark">平均流暢分數</div>
+            <div class="text-3xl font-extrabold text-editorial-ink mt-1">${avgScore} <span class="text-sm font-semibold text-editorial-muted">/ 100</span></div>
+            <div class="text-xs text-editorial-muted mt-1">專注焦點：${FOCUS_LABELS[state.focus]}</div>
+          </div>
+
+          <div class="rounded-2xl bg-editorial-bg border border-editorial-line p-5">
+            <div class="text-xs font-bold text-editorial-muted">平均報案語速</div>
+            <div class="text-3xl font-extrabold text-editorial-teal mt-1">${avgWpm} <span class="text-sm font-semibold text-editorial-muted">WPM</span></div>
+            <div class="text-xs text-editorial-muted mt-1">設定目標：${state.targetWpm} WPM</div>
+          </div>
+
+          <div class="rounded-2xl bg-editorial-bg border border-editorial-line p-5">
+            <div class="text-xs font-bold text-editorial-muted">已完成活動</div>
+            <div class="text-3xl font-extrabold text-editorial-ink mt-1">${doneItems.length} <span class="text-sm font-semibold text-editorial-muted">/ 3</span></div>
+            <div class="text-xs text-editorial-muted mt-1">累計停頓/贅詞：${totalFillers} 次</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          ${ACTIVITIES.map((act) => {
+            const r = state.results[act.id];
+            if (!r) {
+              return `
+                <div class="rounded-2xl border border-dashed border-slate-300 p-4 bg-editorial-bg/50 flex flex-col justify-between">
+                  <div>
+                    <div class="text-xs font-bold text-editorial-muted">${act.levelTag}</div>
+                    <h4 class="text-sm font-extrabold text-editorial-ink mt-1">${act.title}</h4>
+                    <p class="text-xs text-editorial-muted mt-2">尚未完成錄音分析</p>
+                  </div>
+                  <button type="button" onclick="openActivityRecording(${act.id})" class="mt-4 text-xs font-bold text-editorial-teal hover:underline text-left cursor-pointer">
+                    前往此活動錄音 →
+                  </button>
+                </div>
+              `;
+            }
+            return `
+              <div class="rounded-2xl border border-editorial-line bg-white p-4 flex flex-col justify-between shadow-2xs">
+                <div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-bold text-editorial-teal">${act.levelTag}</span>
+                    <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-editorial-tealSoft text-editorial-tealDark">${r.fluencyScore} 分</span>
+                  </div>
+                  <h4 class="text-sm font-extrabold text-editorial-ink mt-1.5">${act.title}</h4>
+                  <div class="text-xs text-editorial-muted mt-2 space-y-0.5">
+                    <div>語速：<strong>${r.wpm} WPM</strong>・時長：<strong>${r.durationSec}s</strong></div>
+                    <div>停頓/贅詞：<strong>${r.fillers}</strong> 次・第 <strong>${r.attemptCount}</strong> 次練習</div>
+                  </div>
+                </div>
+                <button type="button" onclick="openActivityRecording(${act.id})" class="mt-4 text-xs font-bold text-editorial-teal hover:underline text-left cursor-pointer">
+                  重新練習及錄音 →
+                </button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="rounded-2xl bg-emerald-50/80 border border-emerald-200 p-5 space-y-2">
+            <h3 class="text-base font-extrabold text-emerald-950">✓ 整體流暢度優點</h3>
+            <p class="text-xs sm:text-sm text-emerald-900 leading-relaxed">${strengthsSummary}</p>
+          </div>
+
+          <div class="rounded-2xl bg-amber-50/80 border border-amber-200 p-5 space-y-2">
+            <h3 class="text-base font-extrabold text-amber-950">⚡ 待改善之處</h3>
+            <p class="text-xs sm:text-sm text-amber-900 leading-relaxed">${improvementsSummary}</p>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-editorial-ink text-white p-6 space-y-3">
+          <h3 class="text-base font-extrabold text-teal-300">🚀 下一步練習建議</h3>
+          <ul class="space-y-2 text-xs sm:text-sm text-slate-100 leading-relaxed">
+            ${nextActions.map((item) => `<li class="flex items-start gap-2"><span class="text-teal-300 font-bold">•</span><span>${item}</span></li>`).join('')}
+          </ul>
+        </div>
+      `;
+    }
+
+    function exportSummaryReport() {
+      const doneItems = ACTIVITIES.map((act) => ({ act, rec: state.results[act.id] })).filter((x) => x.rec);
+      if (doneItems.length === 0) {
+        showNotice('尚無完成紀錄可匯出總結報告，請先完成至少一個活動。', 'error');
+        return;
+      }
+
+      const avgScore = Math.round(doneItems.reduce((s, x) => s + x.rec.fluencyScore, 0) / doneItems.length);
+      const avgWpm = Math.round(doneItems.reduce((s, x) => s + x.rec.wpm, 0) / doneItems.length);
+
+      const content = [
+        'AI Speaking Coach — 歌劇院火災報警：流暢度特訓（學習總結報告）',
+        '==============================================================',
+        `流暢度焦點：${FOCUS_LABELS[state.focus]}`,
+        `目標語速：${state.targetWpm} WPM | 平均實際語速：${avgWpm} WPM`,
+        `平均流暢分數：${avgScore} / 100（已完成 ${doneItems.length} / 3 活動）`,
+        '',
+        '【各活動紀錄】',
+        ...ACTIVITIES.map((act) => {
+          const r = state.results[act.id];
+          if (!r) return `- ${act.title}：尚未完成`;
+          return `- ${act.title}：${r.fluencyScore} 分 | ${r.wpm} WPM | 停頓/贅詞 ${r.fillers} 次 | 練習 ${r.attemptCount} 次\n  改善建議：${r.tip}`;
+        })
+      ].join('\n');
+
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'opera-fire-fluency-summary-report.txt';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showNotice('已匯出學習總結報告（.txt）！', 'success');
+    }
+
+    function resetAllProgress() {
+      if (recordingActive) {
+        stopMicRecording();
+      }
+      state.results = { 0: null, 1: null, 2: null };
+      state.activityIndex = 0;
+      renderActivitiesCards();
+      renderActivityWorkspace();
+      renderFinalSummary();
+      switchStep(1);
+      showNotice('已重設整輪練習，歡迎重新開始！', 'info');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>
